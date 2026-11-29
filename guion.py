@@ -5,13 +5,9 @@ import pandas as pd
 import simulador
 import generarfmu
 import agents
-import identificacion
-
-import matplotlib.pyplot as plt
-from matplotlib.ticker import MaxNLocator
 
 # --- Problema ---
-parametros = ["beta","delta",]
+parametros = ["beta","delta"]
 salida = ["x","y"]
 
 # --- Optimizador ---
@@ -22,7 +18,7 @@ r0 = 0.25          # radio inicial de la region de confianza
 
 # --- Multistart ---
 num_agentes = 8
-rango = (10, 30.0)
+rango = (0.001,0.01)
 
 
 if __name__ == "__main__":
@@ -41,32 +37,10 @@ if __name__ == "__main__":
         nombre_parametro=parametros, varref=np.array([xref,yref]), timeref=timeref, salida=salida,
         h=h, tol=tol, nmax=nitermax, r0=r0, modo="aleatorio")
     print(f"Tiempo total: {time.perf_counter() - t0:.1f} s")
-    print(f"x0s:{x0s},resultados:{resultados}")
-    for x0, (delta_final,beta_final) in zip(x0s, resultados):
-        print(f"x0 = {x0:.3f}  ->  delta: {delta_final}, beta: {beta_final}")
 
-        #plt.semilogy(residuo)
-        # plt.plot(residuo)
-        # plt.xlabel("Iteración")
-        # plt.ylabel("Residuo")
+    for x0, res in zip(x0s, resultados):
+        beta_final, delta_final = res.x          # mismo orden que `parametros`
+        print(f"x0 = ({x0[0]:.4f}, {x0[1]:.4f})  ->  beta = {beta_final:.5f}, "
+              f"delta = {delta_final:.5f},  J = {res.fun:.4g},  converge: {res.success}")
 
-
-
-    """    
-    cds_finales = [r[0] for r in resultados]
-
-    print(f"Media de valores fianles = {sp.stats.trim_mean(cds_finales,0.2)}")
-    print(f"Desviación típica de valores finales={np.std(cds_finales)}")
-    
-    plt.gca().xaxis.set_major_locator(MaxNLocator(integer=True))
-    plt.show()
-    Cd=np.linspace(0.1,2,101)
-    fobj=np.zeros(len(Cd))
-
-    for i in range(len(Cd)):
-        var1 =simulador.simular({"Cd":Cd[i]},timeref,salida)[0]
-        fobj[i]=identificacion.fobj(thetaref,timeref,var1)
-    plt.plot(Cd,fobj)
-    plt.show()
-    """
     simulador.cerrar()

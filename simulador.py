@@ -52,6 +52,9 @@ def cerrar():
     # Libera la .dll
     _fmu.freeInstance()
 
+
+
+
 #Pruebas de las funciones
 if __name__=="__main__":
     import generarfmu as gfmu

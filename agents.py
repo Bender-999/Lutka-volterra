@@ -27,7 +27,7 @@ def _tarea(x0):
     return Optimizador.mini(x0, c["nombre_parametro"], c["varref"], c["timeref"], c["salida"],
                            c["h"], c["tol"], c["nmax"], c["r0"])
     '''
-    return sp.optimize.minimize(fun=spp.conj,x0=x0,args=c,method="BFGS")
+    return sp.optimize.minimize(fun=spp.conj,x0=x0,args=c,method="Nelder-Mead",bounds=[(0,10),(0,10)])
 
 
 def puntos_iniciales(rango, n, dim, modo="lineal", semilla=0):
