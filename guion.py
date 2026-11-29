@@ -11,7 +11,7 @@ import matplotlib.pyplot as plt
 from matplotlib.ticker import MaxNLocator
 
 # --- Problema ---
-parametros = ["beta","delta"]
+parametros = ["beta","delta",]
 salida = ["x","y"]
 
 # --- Optimizador ---
@@ -22,7 +22,7 @@ r0 = 0.25          # radio inicial de la region de confianza
 
 # --- Multistart ---
 num_agentes = 8
-rango = (0.1, 3.0)
+rango = (10, 30.0)
 
 
 if __name__ == "__main__":

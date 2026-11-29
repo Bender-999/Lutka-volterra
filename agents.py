@@ -30,12 +30,28 @@ def _tarea(x0):
     return sp.optimize.minimize(fun=spp.conj,x0=x0,args=c,method="BFGS")
 
 
-def puntos_iniciales(rango, n, modo="lineal", semilla=0):
-    """n valores iniciales en [rango[0], rango[1]], repartidos ('lineal') o al azar ('aleatorio')."""
+def puntos_iniciales(rango, n, dim, modo="lineal", semilla=0):
+    """Devuelve un array (n, dim): n puntos iniciales, cada uno con dim parámetros.
+
+    rango puede ser (min, max), común a todos los parámetros,
+    o una lista con un (min, max) por parámetro: [(min1, max1), (min2, max2)].
+    """
+    rng = np.random.default_rng(semilla)
+    rango = np.asarray(rango, dtype=float)
+    if rango.ndim == 1:                       # mismo rango para todos los parámetros
+        rango = np.tile(rango, (dim, 1))      # -> forma (dim, 2)
+    low, high = rango[:, 0], rango[:, 1]
+
     if modo == "aleatorio":
-        rng = np.random.default_rng(semilla)
-        return rng.uniform(rango[0], rango[1], n)
-    return np.linspace(rango[0], rango[1], n)
+        # cada fila es un punto y cada columna un parámetro, todos independientes
+        return rng.uniform(low, high, size=(n, dim))
+
+    # 'lineal': n valores equiespaciados por parámetro, barajados de forma
+    # independiente en cada columna para no caer siempre en la diagonal beta = delta
+    x0s = np.linspace(low, high, n)           # forma (n, dim)
+    for j in range(1, dim):
+        x0s[:, j] = rng.permutation(x0s[:, j])
+    return x0s
 
 
 def multistart(num_agentes, rango, nombre_parametro, varref, timeref, salida,
@@ -45,7 +61,7 @@ def multistart(num_agentes, rango, nombre_parametro, varref, timeref, salida,
     Devuelve (x0s, resultados): los puntos iniciales y lo que devolvió min() para cada uno.
     Llamar solo desde dentro de un if __name__ == "__main__":
     """
-    x0s = [puntos_iniciales(rango, num_agentes, modo, semilla),puntos_iniciales(rango, num_agentes, modo, semilla)]
+    x0s = puntos_iniciales(rango, num_agentes, len(nombre_parametro), modo, semilla)
 
     cfg = {"nombre_parametro": nombre_parametro, "varref": varref, "timeref": timeref,"salida": salida}
 
