@@ -18,7 +18,7 @@ r0 = 0.25          # radio inicial de la region de confianza
 
 # --- Multistart ---
 num_agentes = 8
-rango = (0.001,0.01)
+rango = [(0.001,0.01),(0.001,0.01)]
 
 
 if __name__ == "__main__":

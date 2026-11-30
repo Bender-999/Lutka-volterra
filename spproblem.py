@@ -9,3 +9,9 @@ def conj(x,args):
 
     var = sm.simular(parametros,timeref,salida)
     return id.fobj(varref,timeref,var)
+
+def jaco(x,args):
+    varref=args["varref"]
+    timeref=args["timeref"]
+
+    return id.derfobj(varref,timeref,x,)

@@ -15,7 +15,7 @@ def derfobj(varref,timeref,var,S1,varc=None):
     #si no se ha introducido o es 0 la varcaracterística, la defino como la inicial.
     if varc is None:
         varc=varref[0]
-    t = 2*(var-varref)*S1
+    t = 2*np.matmul(S1,(var-varref))
     return sp.integrate.trapezoid(t,timeref)/((varc**2)*(timeref[-1]-timeref[0]))
 
 def secdrfobj(varref,timeref,var,S1,T1,varc=None):

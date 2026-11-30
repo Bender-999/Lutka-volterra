@@ -41,6 +41,7 @@ def simular(parametros: dict, t: np.ndarray, salida: str) -> np.ndarray:
     #print(res)
     res_salida1 = res["x"]
     res_salida2=res["y"]
+    
     t_sim = res["time"]
     #interpolacion de salidas en los puntos de tiempo dado
     resinterp1 = np.interp(t,t_sim,res_salida1)
