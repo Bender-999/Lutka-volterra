@@ -28,7 +28,7 @@ def _tarea(x0):
                            c["h"], c["tol"], c["nmax"], c["r0"])
     '''
     # return sp.optimize.minimize(fun=spp.conj,x0=x0,args=c,method="Nelder-Mead",bounds=[(0,1),(0,1)])
-    return sp.optimize.minimize(fun=spp.conj,x0=x0,args=c,method="BFGS",jac=spp.jaco,options={"gtol":1e-3})
+    return sp.optimize.minimize(fun=spp.conj,x0=x0,args=c,method="SLSQP",bounds=[(0,0.1),(0,0.1)])
 
 
 def puntos_iniciales(rango, n, dim, modo="lineal", semilla=0):

@@ -8,7 +8,7 @@ import agents
 
 # --- Problema ---
 parametros = ["beta","delta"]
-salida = ["x","y"]
+salida = ["x","y","xb","yb","xd","yd"]
 
 # --- Optimizador ---
 h = 1e-4          # paso de las diferencias finitas
@@ -18,7 +18,7 @@ r0 = 0.25          # radio inicial de la region de confianza
 
 # --- Multistart ---
 num_agentes = 8
-rango = [(0.001,0.01),(0.001,0.01)]
+rango = [(0.06,0.06),(0.016,0.016)]
 
 
 if __name__ == "__main__":
@@ -30,11 +30,12 @@ if __name__ == "__main__":
     timeref = df["Year"].to_numpy()-1900
     xref = df["Hare (xobs​, ×10^3)"].to_numpy()
     yref= df["Lynx (yobs​, ×10^3)"].to_numpy()
+    varref = np.array([xref,yref])
 
     t0 = time.perf_counter()
     x0s, resultados = agents.multistart(
         num_agentes=num_agentes, rango=rango,
-        nombre_parametro=parametros, varref=np.array([xref,yref]), timeref=timeref, salida=salida,
+        nombre_parametro=parametros, varref=varref, timeref=timeref, salida=salida,
         h=h, tol=tol, nmax=nitermax, r0=r0, modo="aleatorio")
     print(f"Tiempo total: {time.perf_counter() - t0:.1f} s")
 

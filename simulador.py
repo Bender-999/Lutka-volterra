@@ -39,15 +39,13 @@ def simular(parametros: dict, t: np.ndarray, salida: str) -> np.ndarray:
                             output_interval=t[1]-t[0])
     #separamos salidas del tiempo
     #print(res)
-    res_salida1 = res["x"]
-    res_salida2=res["y"]
+    for i in salida:
+        # if i not in res:
+        #     raise ValueError(f"La salida {i} no está en la FMU. Salidas disponibles: {list(res.keys())}")
+        res[i] = np.array(np.interp(t, t, res[i]))
     
-    t_sim = res["time"]
-    #interpolacion de salidas en los puntos de tiempo dado
-    resinterp1 = np.interp(t,t_sim,res_salida1)
-    resinterp2 = np.interp(t,t_sim,res_salida2)
-
-    return np.array([resinterp1, resinterp2])
+    # Devuelve las salidas interpoladas
+    return res
 
 def cerrar():
     # Libera la .dll

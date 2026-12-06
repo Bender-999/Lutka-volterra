@@ -3,20 +3,21 @@ import numpy as np
 
 def fobj(varref,timeref,var,varc=None):
     #si no se ha introducido o es 0 la varcaracterística, la defino como la inicial.
-    n,m =np.shape(varref)
-    error = 0
-    varc = np.ones(n)
-    for i in range(n):
-        error = error + sp.integrate.trapezoid((varref[i]-var[i])**2,timeref)/((varc[i]**2)*(timeref[-1]-timeref[0]))
-    return error
+    r=varref-var[:2]
+    return sp.integrate.trapezoid(np.sum(r**2,axis=0),timeref)/((varc[i]**2)*(timeref[-1]-timeref[0]))
 
 
-def derfobj(varref,timeref,var,S1,varc=None):
+def derfobj(varref,timeref,var,varc=None):
     #si no se ha introducido o es 0 la varcaracterística, la defino como la inicial.
+    r=varref-var[:2]
+    print(varref.shape, var[:2].shape, r.shape)
+    A=np.array([[var[2],var[3]],
+                 [var[4],var[5]]])
+    A = A.transpose(2,0,1)
+    I = 2*np.matmul(A,r)
     if varc is None:
         varc=varref[0]
-    t = 2*np.matmul(S1,(var-varref))
-    return sp.integrate.trapezoid(t,timeref)/((varc**2)*(timeref[-1]-timeref[0]))
+    return sp.integrate.trapezoid(I,timeref)/((varc**2)*(timeref[-1]-timeref[0]))
 
 def secdrfobj(varref,timeref,var,S1,T1,varc=None):
         #si no se ha introducido o es 0 la varcaracterística, la defino como la inicial.
