@@ -11,14 +11,18 @@ SENS = [["xb", "xd"],
 def _pesos(varref, varc):
     """Peso 1/varc_i**2 de cada variable, forma (n_estados, 1) para que broadcastee con (n_estados, N).
 
-    Si no se da varc (o vale 0), el valor característico de cada variable es su valor inicial
-    de referencia. Es UN valor por variable porque liebres y linces tienen escalas distintas.
+    Si no se da varc (o vale 0), el valor característico de cada variable es la media de |varref|
+    a lo largo de toda la serie. Antes era el valor inicial, pero los linces empiezan en 4 y llegan
+    a ~60, así que su error pesaba ~56 veces más que el de las liebres. La media representa la
+    escala de toda la serie y no depende de dónde empiecen los datos.
+    Es UN valor por variable porque liebres y linces tienen escalas distintas.
     Tiene que ser el mismo en fobj y en derfobj; si no, derfobj no es el gradiente de fobj.
     """
+    escala = np.mean(np.abs(varref), axis=1)
     if varc is None:
-        varc = varref[:, 0]
+        varc = escala
     varc = np.broadcast_to(np.asarray(varc, dtype=float), (varref.shape[0],))
-    varc = np.where(varc == 0, varref[:, 0], varc)
+    varc = np.where(varc == 0, escala, varc)
     return (1.0 / varc**2)[:, None]
 
 
