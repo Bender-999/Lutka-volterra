@@ -26,8 +26,8 @@ def simular(parametros: dict, t: np.ndarray, salida: str) -> np.ndarray:
 
     Returns
     -------
-    np.ndarray
-        Valores de `salida` en cada instante de `t`.
+    dict[str, np.ndarray]
+        {nombre: valores en cada instante de `t`} para cada nombre de `salida`.
     """
     param_fis={"alfa":1.0,"gamma":0.5}
     parametros_n ={**parametros,**param_fis}
@@ -37,15 +37,12 @@ def simular(parametros: dict, t: np.ndarray, salida: str) -> np.ndarray:
     res = fmpy.simulate_fmu(filename=config.UNZIP,model_description=_md,fmu_instance=_fmu,start_values=parametros_n,
                             start_time=t[0],stop_time=t[-1],output=salida,relative_tolerance=1e-8,
                             output_interval=t[1]-t[0])
-    #separamos salidas del tiempo
-    #print(res)
-    for i in salida:
-        # if i not in res:
-        #     raise ValueError(f"La salida {i} no está en la FMU. Salidas disponibles: {list(res.keys())}")
-        res[i] = np.array(np.interp(t, t, res[i]))
-    
-    # Devuelve las salidas interpoladas
-    return res
+    # `res` es un structured array de numpy: una FILA por instante y un CAMPO por variable
+    # ("time", "x", ...). Por eso se accede por nombre (res["x"]) y no por posición (res[0]
+    # sería el primer instante con todas las variables).
+    # Interpolo cada salida en los instantes pedidos usando el tiempo REAL de la simulación
+    # (res["time"]), por si el solver ha devuelto puntos de más (eventos, etc.).
+    return {i: np.interp(t, res["time"], res[i]) for i in salida}
 
 def cerrar():
     # Libera la .dll
@@ -61,17 +58,17 @@ if __name__=="__main__":
     import matplotlib.pyplot as plt 
     gfmu.asegurar_fmu()
     cargar()
-    t = np.linspace(0,10,1001)
-    Cd = [0.1,2]
-    salida = ["Theta","w"]
-    for cd in Cd:
-        parametro={"Cd":cd}
+    t = np.linspace(0,20,21)
+    Betas = [0.03,0.06]
+    salida = ["x","y"]
+    for beta in Betas:
+        parametro={"beta":beta,"delta":0.016}
         start = tm.perf_counter()
-        theta = simular(parametro,t,salida)[0]
+        x = simular(parametro,t,salida)["x"]
         end = tm.perf_counter()
         elapsed=end-start
-        print(f"Simulación con Cd={cd}, ha tardado en simular={elapsed} segundos")
-        plt.plot(t,theta,label=f"Cd={cd}")
+        print(f"Simulación con beta={beta}, ha tardado en simular={elapsed} segundos")
+        plt.plot(t,x,label=f"beta={beta}")
         plt.legend()
         
     plt.show()

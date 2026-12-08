@@ -28,7 +28,8 @@ def _tarea(x0):
                            c["h"], c["tol"], c["nmax"], c["r0"])
     '''
     # return sp.optimize.minimize(fun=spp.conj,x0=x0,args=c,method="Nelder-Mead",bounds=[(0,1),(0,1)])
-    return sp.optimize.minimize(fun=spp.conj,x0=x0,args=c,method="SLSQP",bounds=[(0,0.1),(0,0.1)])
+    # jac=spp.jaco: gradiente por sensibilidades (sin esto SLSQP usa diferencias finitas)
+    return sp.optimize.minimize(fun=spp.conj,x0=x0,args=c,jac=spp.jaco,method="SLSQP",bounds=[(0,0.1),(0,0.1)])
 
 
 def puntos_iniciales(rango, n, dim, modo="lineal", semilla=0):
