@@ -11,6 +11,9 @@ import scipy as sp
 # que rellena _preparar_trabajador al arrancar.
 _cfg = None
 
+# Límites físicos de los parámetros (beta, delta), en unidades físicas
+LIMITES = [(0.001, 0.1), (0.001, 0.1)]
+
 
 def _preparar_trabajador(cfg):
     """Se ejecuta UNA vez en cada proceso trabajador, antes de recibir tareas."""
@@ -28,8 +31,33 @@ def _tarea(x0):
                            c["h"], c["tol"], c["nmax"], c["r0"])
     '''
     # return sp.optimize.minimize(fun=spp.conj,x0=x0,args=c,method="Nelder-Mead",bounds=[(0,1),(0,1)])
-    # jac=spp.jaco: gradiente por sensibilidades (sin esto SLSQP usa diferencias finitas)
-    return sp.optimize.minimize(fun=spp.conj,x0=x0,args=c,jac=spp.jaco,method="SLSQP",bounds=[(0.001,0.1),(0.001,0.1)])
+
+    # --- Optimización ESCALADA ---
+    # No optimizo p = (beta, delta) directamente, sino z = p / p0 (componente a componente),
+    # con p0 = x0 el punto inicial de ESTE agente. Así z empieza en (1, 1) y todas sus
+    # componentes son del orden de 1, igual que su gradiente.
+    p0 = np.asarray(x0, dtype=float)
+    if np.any(p0 <= 0):
+        raise ValueError(f"El escalado necesita x0 > 0 en todas las componentes, y x0 = {p0}")
+
+    def J_z(z):
+        # La misma función objetivo, vista como función de z: J~(z) = J(p0*z)
+        return spp.conj(p0 * z, c)
+
+    def grad_z(z):
+        # Regla de la cadena: dJ~/dz_k = dJ/dp_k * dp_k/dz_k = dJ/dp_k * p0_k
+        return spp.jaco(p0 * z, c) * p0
+
+    # Los límites de p se dividen entre p0 para tenerlos en z
+    limites_z = [(lo / p, hi / p) for (lo, hi), p in zip(LIMITES, p0)]
+
+    # jac=grad_z: gradiente por sensibilidades (sin él SLSQP usaría diferencias finitas)
+    res = sp.optimize.minimize(fun=J_z, x0=np.ones_like(p0), jac=grad_z, method="SLSQP", bounds=limites_z)
+
+    # Devuelvo el resultado en unidades físicas, para que quien lo use no note el escalado
+    res.x = p0 * res.x            # p = p0 * z
+    res.jac = res.jac / p0        # dJ/dp = (dJ~/dz) / p0
+    return res
 
 
 def puntos_iniciales(rango, n, dim, modo, semilla):
