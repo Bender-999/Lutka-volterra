@@ -29,10 +29,10 @@ def _tarea(x0):
     '''
     # return sp.optimize.minimize(fun=spp.conj,x0=x0,args=c,method="Nelder-Mead",bounds=[(0,1),(0,1)])
     # jac=spp.jaco: gradiente por sensibilidades (sin esto SLSQP usa diferencias finitas)
-    return sp.optimize.minimize(fun=spp.conj,x0=x0,args=c,jac=spp.jaco,method="SLSQP",bounds=[(0,0.1),(0,0.1)])
+    return sp.optimize.minimize(fun=spp.conj,x0=x0,args=c,jac=spp.jaco,method="SLSQP",bounds=[(0.001,0.1),(0.001,0.1)])
 
 
-def puntos_iniciales(rango, n, dim, modo="lineal", semilla=0):
+def puntos_iniciales(rango, n, dim, modo, semilla):
     """Devuelve un array (n, dim): n puntos iniciales, cada uno con dim parámetros.
 
     rango puede ser (min, max), común a todos los parámetros,
@@ -46,7 +46,7 @@ def puntos_iniciales(rango, n, dim, modo="lineal", semilla=0):
 
     if modo == "aleatorio":
         # cada fila es un punto y cada columna un parámetro, todos independientes
-        return rng.uniform(low, high, size=(n, dim))
+        return rng.random((n, dim)) * (high - low) + low
 
     # 'lineal': n valores equiespaciados por parámetro, barajados de forma
     # independiente en cada columna para no caer siempre en la diagonal beta = delta
@@ -57,7 +57,7 @@ def puntos_iniciales(rango, n, dim, modo="lineal", semilla=0):
 
 
 def multistart(num_agentes, rango, nombre_parametro, varref, timeref, salida,
-               h, tol, nmax, r0, modo="lineal", semilla=0):
+               h, tol, nmax, r0, modo, semilla):
     """Lanza Optimizador.min desde num_agentes puntos iniciales en paralelo.
 
     Devuelve (x0s, resultados): los puntos iniciales y lo que devolvió min() para cada uno.

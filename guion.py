@@ -18,7 +18,7 @@ r0 = 0.25          # radio inicial de la region de confianza
 
 # --- Multistart ---
 num_agentes = 8
-rango = [(0.06,0.06),(0.016,0.016)]
+rango = [(0.06,0.1),(0.016,0.1)]
 
 
 if __name__ == "__main__":
@@ -36,7 +36,7 @@ if __name__ == "__main__":
     x0s, resultados = agents.multistart(
         num_agentes=num_agentes, rango=rango,
         nombre_parametro=parametros, varref=varref, timeref=timeref, salida=salida,
-        h=h, tol=tol, nmax=nitermax, r0=r0, modo="aleatorio")
+        h=h, tol=tol, nmax=nitermax, r0=r0, modo="aleatorio",semilla=1)
     print(f"Tiempo total: {time.perf_counter() - t0:.1f} s")
 
     for x0, res in zip(x0s, resultados):
